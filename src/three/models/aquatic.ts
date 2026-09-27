@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { organicMaterial } from "../materials";
 import { StageModel, V3, std, glassy, sphere, ellipsoid, capsule, lathe, fin, bake, SwimDeformer, disposeGroup, rng } from "../util";
 
 /** 4. 狄更逊水母：扁平椭圆、两列错开的“肋” */
@@ -6,17 +7,19 @@ export function buildDickinsonia(): StageModel {
   const g = new THREE.Group();
   const L = 2.6;
   const W = 1.5;
-  const bodyMat = std("#d9a86a", { roughness: 0.85 });
-  const ribMat = std("#e6b97c", { roughness: 0.8 });
+  const bodyMat = organicMaterial({ vertexColors: false, roughness: 0.85, bump: 0.006, wrinkleFreq: 28, mottle: 0.12 });
+  bodyMat.color.set("#c69463");
+  const ribMat = organicMaterial({ vertexColors: false, roughness: 0.8, bump: 0.004, wrinkleFreq: 36, mottle: 0.08 });
+  ribMat.color.set("#e6b97c");
   const ribs: THREE.Mesh[] = [];
-  const n = 26;
+  const n = 44;
   for (let side of [-1, 1]) {
     for (let i = 0; i < n; i++) {
       const s = (i + (side > 0 ? 0.5 : 0)) / n;
       const x = -L + s * 2 * L;
       const halfW = W * Math.sqrt(Math.max(0, 1 - (x / L) ** 2));
       if (halfW < 0.08) continue;
-      const rib = ellipsoid(0.11 + halfW * 0.02, 0.09, halfW / 2, ribMat, 16);
+      const rib = ellipsoid(0.062 + halfW * 0.015, 0.09, halfW / 2, ribMat, 16);
       rib.position.set(x, 0.05, (side * halfW) / 2 + side * 0.03);
       rib.rotation.y = side * (x / L) * 0.25;
       g.add(rib);
@@ -46,8 +49,17 @@ export function buildDickinsonia(): StageModel {
     g.add(trace);
   }
 
+  g.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh) || (obj.material !== bodyMat && obj.material !== ribMat)) return;
+    const count = obj.geometry.getAttribute("position").count;
+    const detail = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) detail.set([0, 0, 0.45, 0.15], i * 4);
+    obj.geometry.setAttribute("aDetail", new THREE.BufferAttribute(detail, 4));
+  });
+
   return {
     group: g,
+    metersPerUnit: 0.1,
     lift: 0.05,
     focus: V3(0, 0.1, 0),
     distance: 7.4,
@@ -168,6 +180,7 @@ export function buildChordate(): StageModel {
   const swim = new SwimDeformer(deformables, { amp: 0.22, k: 1.6, speed: 5.5, headX: -2.6, tailX: 2.6 });
   return {
     group: g,
+    metersPerUnit: 0.1,
     lift: 1.7,
     focus: V3(0, 0, 0),
     distance: 7.6,
@@ -350,6 +363,7 @@ export function buildJawedFish(): StageModel {
   const swim = new SwimDeformer(deformables, { amp: 0.28, k: 1.3, speed: 4.2, headX: -2.4, tailX: 3.2 });
   return {
     group: g,
+    metersPerUnit: 0.1,
     lift: 1.8,
     focus: V3(0, 0, 0),
     distance: 8.4,
@@ -527,6 +541,7 @@ export function buildTiktaalik(): StageModel {
   const swim = new SwimDeformer(deformables, { amp: 0.14, k: 1.1, speed: 2.2, headX: -1.4, tailX: 3.3 });
   return {
     group: g,
+    metersPerUnit: 0.1,
     lift: 0.62,
     focus: V3(0, 0, 0),
     distance: 8.6,

@@ -158,6 +158,7 @@ export function buildHylonomus(): StageModel {
 
   return {
     group: g,
+    metersPerUnit: 1,
     lift: 0,
     focus: V3(0.4, 0.5, 0),
     distance: 7.4,
@@ -255,6 +256,7 @@ export function buildMorganucodon(): StageModel {
 
   return {
     group: g,
+    metersPerUnit: 1,
     lift: 0,
     focus: V3(0, 0.7, 0),
     distance: 6.4,
@@ -380,6 +382,7 @@ export function buildArchicebus(): StageModel {
 
   return {
     group: g,
+    metersPerUnit: 1,
     lift: 1.0,
     focus: V3(0.2, 0.9, 0),
     distance: 6.6,

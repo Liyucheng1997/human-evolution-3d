@@ -1,9 +1,22 @@
 import * as THREE from "three";
 
+export interface FrameContext {
+  camera: THREE.Camera;
+  /** 相机在模型局部坐标系中的位置 */
+  cameraLocal: THREE.Vector3;
+}
+
+export interface ModelAction {
+  id: string;
+  label: string;
+  /** 一次性动作（播放完自动回到待机）还是开关式循环 */
+  loop?: boolean;
+}
+
 export interface StageModel {
   group: THREE.Group;
   /** 每帧调用；t 为总秒数，dt 为帧间隔 */
-  update: (t: number, dt: number) => void;
+  update: (t: number, dt: number, ctx?: FrameContext) => void;
   dispose: () => void;
   /** 模型局部原点相对地面的抬升高度（让模型站在 y=0 的地面上） */
   lift: number;
@@ -11,6 +24,24 @@ export interface StageModel {
   focus: THREE.Vector3;
   /** 建议相机距离 */
   distance: number;
+  /** 相机默认方位角 / 仰角系数 */
+  azimuth?: number;
+  elevation?: number;
+  /** 热点锚点：挂在骨骼上，随动画移动 */
+  anchors?: Record<string, THREE.Object3D>;
+  /** 可播放的行为 */
+  actions?: ModelAction[];
+  play?: (id: string) => void;
+  /** 当前正在进行的动作（UI 高亮用） */
+  activeAction?: () => string | null;
+  /** 骨骼 / 内部结构透视 */
+  setXray?: (on: boolean) => void;
+  /** 相机需要跟随的物体（例如行走中的人物） */
+  follow?: THREE.Object3D;
+  /** 1 个场景单位代表多少米，用于比例尺 */
+  metersPerUnit: number;
+  /** 透视图例：本站能看到的同源骨骼类别 */
+  xrayLegend?: number[];
 }
 
 export type ModelBuilder = () => StageModel;

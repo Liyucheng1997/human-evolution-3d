@@ -1,23 +1,45 @@
-import type { ModelBuilder } from "../util";
-import { buildProkaryote, buildCyanobacteria, buildEukaryote } from "./micro";
-import { buildDickinsonia, buildChordate, buildJawedFish, buildTiktaalik } from "./aquatic";
-import { buildHylonomus, buildMorganucodon, buildArchicebus } from "./land";
-import { buildHominin, homininPresets } from "./hominin";
+import type { StageModel } from "../util";
+import { buildProkaryote, prepareProkaryote, buildCyano, prepareCyano, buildEuk, prepareEuk } from "../creatures/micro";
+import { buildDickinsonia } from "./aquatic";
+import { buildTiktaalik, prepareTiktaalik, buildHylonomus, prepareHylonomus } from "../creatures/tetrapods";
+import { buildMorganucodon, prepareMorganucodon, buildArchicebus, prepareArchicebus } from "../creatures/mammals";
+import { buildHomininModel, prepareHominin } from "../creatures/hominin";
+import { buildMyllokunmingia, prepareMyllokunmingia, buildEntelognathus, prepareEntelognathus } from "../creatures/fish";
 
-export const modelBuilders: Record<string, ModelBuilder> = {
+type AsyncBuilder = () => Promise<StageModel>;
+const sync = (f: () => StageModel): AsyncBuilder => async () => f();
+
+export const modelBuilders: Record<string, AsyncBuilder> = {
   prokaryote: buildProkaryote,
-  cyanobacteria: buildCyanobacteria,
-  eukaryote: buildEukaryote,
-  ediacaran: buildDickinsonia,
-  chordate: buildChordate,
-  jawed: buildJawedFish,
+  cyanobacteria: buildCyano,
+  eukaryote: buildEuk,
+  ediacaran: sync(buildDickinsonia),
+  chordate: buildMyllokunmingia,
+  jawed: buildEntelognathus,
   tetrapod: buildTiktaalik,
   amniote: buildHylonomus,
   mammal: buildMorganucodon,
   primate: buildArchicebus,
-  ardipithecus: () => buildHominin(homininPresets.ardipithecus),
-  australopithecus: () => buildHominin(homininPresets.australopithecus),
-  habilis: () => buildHominin(homininPresets.habilis),
-  erectus: () => buildHominin(homininPresets.erectus),
-  sapiens: () => buildHominin(homininPresets.sapiens),
+  ardipithecus: () => buildHomininModel("ardipithecus"),
+  australopithecus: () => buildHomininModel("australopithecus"),
+  habilis: () => buildHomininModel("habilis"),
+  erectus: () => buildHomininModel("erectus"),
+  sapiens: () => buildHomininModel("sapiens"),
+};
+
+export const prefetchers: Record<string, () => void> = {
+  prokaryote: prepareProkaryote,
+  cyanobacteria: prepareCyano,
+  eukaryote: prepareEuk,
+  chordate: prepareMyllokunmingia,
+  jawed: prepareEntelognathus,
+  tetrapod: prepareTiktaalik,
+  amniote: prepareHylonomus,
+  mammal: prepareMorganucodon,
+  primate: prepareArchicebus,
+  ardipithecus: () => void prepareHominin("ardipithecus"),
+  australopithecus: () => void prepareHominin("australopithecus"),
+  habilis: () => void prepareHominin("habilis"),
+  erectus: () => void prepareHominin("erectus"),
+  sapiens: () => void prepareHominin("sapiens"),
 };

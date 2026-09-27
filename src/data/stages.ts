@@ -19,8 +19,10 @@ export type EnvKind =
 export type Chapter = "微观生命" | "海洋时代" | "登上陆地" | "哺乳与灵长" | "人族";
 
 export interface Hotspot {
-  /** 相对模型原点的位置 */
-  position: [number, number, number];
+  /** 模型提供的锚点名（挂在骨骼上，随动画移动） */
+  anchor?: string;
+  /** 无锚点时：相对模型原点的位置 */
+  position?: [number, number, number];
   label: string;
   detail: string;
 }
@@ -92,9 +94,9 @@ export const stages: Stage[] = [
     env: "micro",
     accent: "#8be36a",
     hotspots: [
-      { position: [0, 0.05, 0.6], label: "拟核", detail: "环状 DNA 直接漂在细胞质中，没有核膜包裹。" },
-      { position: [-2.4, 0.3, 0], label: "鞭毛概念结构", detail: "现生细菌的鞭毛由蛋白质马达驱动旋转；最早细胞是否已具有它并不确定。" },
-      { position: [0.9, -0.55, 0.7], label: "细胞膜与细胞壁", detail: "脂双层膜隔开内外环境，是“生命体”的边界。" },
+      { anchor: "nucleoid", label: "拟核", detail: "环状 DNA 直接漂在细胞质中，没有核膜包裹。" },
+      { anchor: "flagellum", label: "鞭毛概念结构", detail: "现生细菌的鞭毛由蛋白质马达驱动旋转；最早细胞是否已具有它并不确定。" },
+      { anchor: "membrane", label: "细胞膜与细胞壁", detail: "脂双层膜隔开内外环境，是“生命体”的边界。" },
     ],
   },
   {
@@ -128,9 +130,9 @@ export const stages: Stage[] = [
     env: "micro",
     accent: "#4fd1c5",
     hotspots: [
-      { position: [0, 0.75, 0.2], label: "类囊体膜", detail: "光合作用发生的膜结构，后来被植物的叶绿体继承。" },
-      { position: [-2.2, 0.2, 0.4], label: "异形胞", detail: "部分蓝细菌能分化出固氮的特殊细胞——多细胞分工的雏形。" },
-      { position: [1.6, 1.4, 0], label: "氧气泡", detail: "光合作用释放的氧气。数亿年后大气中才积累到可观浓度。" },
+      { anchor: "thylakoid", label: "类囊体膜", detail: "光合作用发生的膜结构，后来被植物的叶绿体继承。" },
+      { anchor: "heterocyst", label: "异形胞", detail: "部分蓝细菌能分化出固氮的特殊细胞——多细胞分工的雏形。" },
+      { anchor: "bubble", label: "氧气泡", detail: "光合作用释放的氧气。数亿年后大气中才积累到可观浓度。" },
     ],
   },
   {
@@ -164,9 +166,9 @@ export const stages: Stage[] = [
     env: "micro",
     accent: "#63b3ff",
     hotspots: [
-      { position: [-0.4, 0.3, 1.1], label: "细胞核", detail: "双层核膜把 DNA 与细胞质隔开，转录与翻译得以分步进行。" },
-      { position: [1.35, 0.6, 0.6], label: "线粒体", detail: "内共生细菌的后代，负责有氧呼吸产生 ATP。" },
-      { position: [0.9, -1.1, 0.5], label: "内质网 / 高尔基体", detail: "内膜系统负责蛋白质加工与运输。" },
+      { anchor: "nucleus", label: "细胞核", detail: "双层核膜把 DNA 与细胞质隔开，转录与翻译得以分步进行。" },
+      { anchor: "mito", label: "线粒体", detail: "内共生细菌的后代，负责有氧呼吸产生 ATP。" },
+      { anchor: "golgi", label: "内质网 / 高尔基体", detail: "内膜系统负责蛋白质加工与运输。" },
     ],
   },
   {
@@ -236,9 +238,9 @@ export const stages: Stage[] = [
     env: "ocean",
     accent: "#f0a35e",
     hotspots: [
-      { position: [0.2, 0.55, 0.3], label: "脊索", detail: "弹性的纵向支撑杆，肌肉靠它发力摆动身体。" },
-      { position: [-2.3, 0.4, 0.4], label: "头部与眼睛", detail: "成对眼睛与鳃囊集中在前端，是最早的“头”。" },
-      { position: [0.9, -0.15, 0.55], label: "V 形肌节", detail: "分节的肌肉块，今天鱼肉上一层层的纹理就是它。" },
+      { anchor: "notochord", label: "脊索", detail: "弹性的纵向支撑杆，肌肉靠它发力摆动身体。" },
+      { anchor: "head", label: "头部与眼睛", detail: "成对眼睛与鳃囊集中在前端，是最早的“头”。" },
+      { anchor: "myomere", label: "V 形肌节", detail: "分节的肌肉块，今天鱼肉上一层层的纹理就是它。" },
     ],
   },
   {
@@ -272,9 +274,9 @@ export const stages: Stage[] = [
     env: "ocean",
     accent: "#8fb8ff",
     hotspots: [
-      { position: [-2.4, -0.2, 0.55], label: "上下颌", detail: "由第一对鳃弓演化而来，全颌鱼已经有硬骨鱼式的颌骨。" },
-      { position: [-1.5, 0.75, 0.3], label: "头甲", detail: "盾皮鱼类特有的骨质护甲，覆盖头部和躯干前部。" },
-      { position: [-0.6, -0.9, 0.5], label: "成对胸鳍", detail: "成对附肢的雏形——它们的内骨骼后来变成了四肢。" },
+      { anchor: "jaw", label: "上下颌", detail: "由第一对鳃弓演化而来，全颌鱼已经有硬骨鱼式的颌骨。" },
+      { anchor: "armor", label: "头甲", detail: "盾皮鱼类特有的骨质护甲，覆盖头部和躯干前部。" },
+      { anchor: "fin", label: "成对胸鳍", detail: "成对附肢的雏形——它们的内骨骼后来变成了四肢。" },
     ],
   },
   {
@@ -308,9 +310,9 @@ export const stages: Stage[] = [
     env: "shore",
     accent: "#b6c95a",
     hotspots: [
-      { position: [-2.7, 0.55, 0.3], label: "扁平头部与颈", detail: "眼睛长在头顶，颈部可以独立于躯干转动——鱼类没有脖子。" },
-      { position: [-1.4, -0.35, 0.95], label: "鳍肢", detail: "鳍内已有肱骨、桡骨、尺骨与腕骨，可以撑起身体。" },
-      { position: [0.3, 0.6, 0.6], label: "肋骨", detail: "加粗的肋骨用于在没有水的浮力时支撑内脏。" },
+      { anchor: "head", label: "扁平头部与颈", detail: "眼睛长在头顶，颈部可以独立于躯干转动——鱼类没有脖子。" },
+      { anchor: "fin", label: "鳍肢", detail: "鳍内已有肱骨、桡骨、尺骨与腕骨，可以撑起身体。" },
+      { anchor: "ribs", label: "肋骨", detail: "加粗的肋骨用于在没有水的浮力时支撑内脏。" },
     ],
   },
   {
@@ -344,9 +346,9 @@ export const stages: Stage[] = [
     env: "swamp",
     accent: "#9dd06d",
     hotspots: [
-      { position: [1.9, 0.5, 0.6], label: "羊膜卵", detail: "壳内有羊膜、绒毛膜与尿囊，胚胎在自带的“小池塘”里发育。" },
-      { position: [-1.7, 0.45, 0.4], label: "角质皮肤", detail: "鳞片状的角质层防止水分蒸发。" },
-      { position: [-0.4, -0.05, 0.9], label: "四肢与爪", detail: "四肢从躯干侧面伸出，与今天的蜥蜴相似。" },
+      { anchor: "egg", label: "羊膜卵", detail: "壳内有羊膜、绒毛膜与尿囊，胚胎在自带的“小池塘”里发育。" },
+      { anchor: "skin", label: "角质皮肤", detail: "鳞片状的角质层防止水分蒸发。" },
+      { anchor: "limb", label: "四肢与爪", detail: "四肢从躯干侧面伸出，与今天的蜥蜴相似。" },
     ],
   },
   {
@@ -380,9 +382,9 @@ export const stages: Stage[] = [
     env: "night",
     accent: "#e79b6c",
     hotspots: [
-      { position: [-1.75, 0.55, 0.45], label: "中耳听小骨", detail: "锤骨、砧骨由原来的颌关节骨转化而来，让哺乳类听得到高频声音。" },
-      { position: [-2.05, 0.15, 0.55], label: "胡须与鼻", detail: "夜行生活依赖触须与嗅觉，脑中处理嗅觉的区域相应扩大。" },
-      { position: [0.3, 0.55, 0.7], label: "毛发", detail: "保温层，是恒温代谢的前提。" },
+      { anchor: "ear", label: "中耳听小骨", detail: "锤骨、砧骨由原来的颌关节骨转化而来，让哺乳类听得到高频声音。" },
+      { anchor: "nose", label: "胡须与鼻", detail: "夜行生活依赖触须与嗅觉，脑中处理嗅觉的区域相应扩大。" },
+      { anchor: "fur", label: "毛发", detail: "保温层，是恒温代谢的前提。" },
     ],
   },
   {
@@ -416,9 +418,9 @@ export const stages: Stage[] = [
     env: "canopy",
     accent: "#8ed08a",
     hotspots: [
-      { position: [-1.35, 1.35, 0.5], label: "前视的双眼", detail: "双眼视野重叠产生深度感，是在树枝间跳跃的必需品。" },
-      { position: [-0.7, 0.35, 0.9], label: "抓握的手", detail: "拇指对握、指甲代替爪，可以牢牢握住细枝。" },
-      { position: [1.9, 1.0, 0.2], label: "长尾", detail: "跳跃时用于平衡。类人猿后来失去了尾巴。" },
+      { anchor: "eyes", label: "前视的双眼", detail: "双眼视野重叠产生深度感，是在树枝间跳跃的必需品。" },
+      { anchor: "hand", label: "抓握的手", detail: "拇指对握、指甲代替爪，可以牢牢握住细枝。" },
+      { anchor: "tail", label: "长尾", detail: "跳跃时用于平衡。类人猿后来失去了尾巴。" },
     ],
   },
   {
@@ -454,9 +456,9 @@ export const stages: Stage[] = [
     brainCc: 325,
     heightCm: 120,
     hotspots: [
-      { position: [0.05, 0.75, 0.55], label: "骨盆", detail: "髂骨变短变宽，可以在单腿支撑时稳住躯干——双足行走的关键。" },
-      { position: [-0.55, -1.7, 0.4], label: "可对握的大脚趾", detail: "脚趾仍能像手一样抓握树枝，说明还常在树上活动。" },
-      { position: [0.15, 2.05, 0.55], label: "缩小的犬齿", detail: "雄性犬齿不再像黑猩猩那样锋利，可能与更少的雄性争斗有关。" },
+      { anchor: "pelvis", label: "骨盆", detail: "髂骨变短变宽，可以在单腿支撑时稳住躯干——双足行走的关键。" },
+      { anchor: "toe", label: "可对握的大脚趾", detail: "脚趾仍能像手一样抓握树枝，说明还常在树上活动。" },
+      { anchor: "face", label: "缩小的犬齿", detail: "雄性犬齿不再像黑猩猩那样锋利，可能与更少的雄性争斗有关。" },
     ],
   },
   {
@@ -492,9 +494,9 @@ export const stages: Stage[] = [
     brainCc: 450,
     heightCm: 110,
     hotspots: [
-      { position: [0.15, 0.1, 0.55], label: "内收的膝盖", detail: "股骨向内倾斜，让脚落在身体重心下方，走路不再左右摇摆。" },
-      { position: [-0.55, -1.75, 0.5], label: "足弓", detail: "莱托里足迹显示大脚趾已并拢，足弓开始出现。" },
-      { position: [0.55, 1.35, 0.5], label: "长臂与弯曲的指骨", detail: "仍保留攀爬能力，晚上可能上树躲避掠食者。" },
+      { anchor: "knee", label: "内收的膝盖", detail: "股骨向内倾斜，让脚落在身体重心下方，走路不再左右摇摆。" },
+      { anchor: "foot", label: "足弓", detail: "莱托里足迹显示大脚趾已并拢，足弓开始出现。" },
+      { anchor: "handL", label: "长臂与弯曲的指骨", detail: "仍保留攀爬能力，晚上可能上树躲避掠食者。" },
     ],
   },
   {
@@ -530,9 +532,9 @@ export const stages: Stage[] = [
     brainCc: 610,
     heightCm: 125,
     hotspots: [
-      { position: [0.7, 0.55, 0.65], label: "石片与石锤", detail: "用石锤敲击石核剥落锋利石片，是最早的系统性工具制造。" },
-      { position: [0.15, 2.25, 0.5], label: "扩大的颅腔", detail: "脑容量增至约 600 cc，前额略微鼓起。" },
-      { position: [0.05, 1.85, 0.6], label: "缩小的臼齿", detail: "肉食与工具加工使咀嚼器官不必再那么粗壮。" },
+      { anchor: "hand", label: "石片与石锤", detail: "用石锤敲击石核剥落锋利石片，是最早的系统性工具制造。" },
+      { anchor: "cranium", label: "扩大的颅腔", detail: "脑容量增至约 600 cc，前额略微鼓起。" },
+      { anchor: "chin", label: "缩小的臼齿", detail: "肉食与工具加工使咀嚼器官不必再那么粗壮。" },
     ],
   },
   {
@@ -568,9 +570,9 @@ export const stages: Stage[] = [
     brainCc: 950,
     heightCm: 170,
     hotspots: [
-      { position: [0.8, 0.85, 0.7], label: "阿舍利手斧", detail: "两面打制、左右对称的泪滴形石器，延续使用了 100 多万年。" },
-      { position: [-0.55, -1.2, 0.5], label: "长腿", detail: "下肢比例接近现代人，适合长距离行走与奔跑。" },
-      { position: [0.15, 2.5, 0.55], label: "粗壮的眉脊与低平的颅顶", detail: "脑容量已近现代人的 2/3，但颅骨仍长而低。" },
+      { anchor: "hand", label: "阿舍利手斧", detail: "两面打制、左右对称的泪滴形石器，延续使用了 100 多万年。" },
+      { anchor: "leg", label: "长腿", detail: "下肢比例接近现代人，适合长距离行走与奔跑。" },
+      { anchor: "brow", label: "粗壮的眉脊与低平的颅顶", detail: "脑容量已近现代人的 2/3，但颅骨仍长而低。" },
     ],
   },
   {
@@ -606,9 +608,9 @@ export const stages: Stage[] = [
     brainCc: 1350,
     heightCm: 170,
     hotspots: [
-      { position: [0.15, 2.55, 0.55], label: "高圆的颅骨", detail: "额头竖直、颅顶高圆，眉脊几乎消失；脑不只是更大，顶叶等区域也重组了。" },
-      { position: [0.15, 1.95, 0.7], label: "突出的下巴", detail: "颏隆突是智人独有的特征，尼安德特人也没有。" },
-      { position: [0.9, 1.1, 0.6], label: "投掷用的长矛", detail: "复合工具、远程武器与语言协作，是智人扩张的技术基础。" },
+      { anchor: "cranium", label: "高圆的颅骨", detail: "额头竖直、颅顶高圆，眉脊几乎消失；脑不只是更大，顶叶等区域也重组了。" },
+      { anchor: "chin", label: "突出的下巴", detail: "颏隆突是智人独有的特征，尼安德特人也没有。" },
+      { anchor: "hand", label: "投掷用的长矛", detail: "复合工具、远程武器与语言协作，是智人扩张的技术基础。" },
     ],
   },
 ];

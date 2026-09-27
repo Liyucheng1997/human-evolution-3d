@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="application-version" content="1.1.0" />
     <meta name="description" content="人类的进化：从 38 亿年前的早期生命证据到智人，15 站交互式 3D 演化之旅。" />
     <meta property="og:title" content="人类的进化 · 38 亿年的 3D 旅程" />
     <meta property="og:description" content="从原核细胞到智人，拖拽、缩放并探索 15 个关键演化节点。" />
@@ -40,7 +41,7 @@
             <button class="btn" id="btn-play" title="自动播放（空格）"><span class="ico">▶</span><span>自动播放</span></button>
             <button class="btn toggle active" id="btn-rotate" title="自动环绕">环绕</button>
             <button class="btn toggle active" id="btn-hotspots" title="显示/隐藏结构标注">标注</button>
-            <button class="btn toggle" id="btn-wire" title="线框结构视图">线框</button>
+            <button class="btn toggle" id="btn-wire" title="观察内部结构与同源骨骼">透视</button>
             <button class="btn" id="btn-tree" title="打开谱系树">谱系树</button>
             <button class="btn" id="btn-sources" title="查看科学来源">科学来源</button>
             <button class="btn" id="btn-reset" title="复位视角">复位</button>
@@ -63,6 +64,10 @@
             <p class="summary" id="stage-summary"></p>
             <div class="metrics" id="stage-metrics"></div>
             <div class="calendar" id="stage-calendar"></div>
+            <section class="sec evolution-change">
+              <h3>这一站带来了什么</h3>
+              <p id="stage-change"></p>
+            </section>
             <section class="sec">
               <h3>关键要点</h3>
               <ul id="stage-points"></ul>
@@ -91,6 +96,12 @@
           <p id="hotspot-detail"></p>
         </div>
 
+        <div class="scene-status" id="scene-status" role="status" hidden></div>
+        <div class="explore-tools" id="explore-tools">
+          <div class="behavior-actions" id="behavior-actions" aria-label="生物行为"></div>
+          <div class="xray-legend" id="xray-legend" hidden></div>
+          <div class="scale-bar"><i id="scale-line"></i><span id="scale-text"></span><small>焦平面比例尺 · 概念复原</small></div>
+        </div>
         <div class="hint" id="hint">拖拽旋转 · 滚轮缩放 · ← → 切换阶段 · 空格 播放</div>
 
         <footer class="timeline" aria-label="时间轴">

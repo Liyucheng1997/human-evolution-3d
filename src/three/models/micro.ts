@@ -70,6 +70,7 @@ export function buildProkaryote(): StageModel {
 
   return {
     group: g,
+    metersPerUnit: 1,
     lift: 1.6,
     focus: V3(0, 0, 0),
     distance: 7.5,
@@ -142,6 +143,7 @@ export function buildCyanobacteria(): StageModel {
 
   return {
     group: g,
+    metersPerUnit: 1,
     lift: 1.4,
     focus: V3(0, 0.6, 0),
     distance: 8.5,
@@ -259,6 +261,7 @@ export function buildEukaryote(): StageModel {
 
   return {
     group: g,
+    metersPerUnit: 1,
     lift: 2.4,
     focus: V3(0, 0, 0),
     distance: 8.4,

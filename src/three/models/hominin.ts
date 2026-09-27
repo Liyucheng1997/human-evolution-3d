@@ -311,6 +311,7 @@ export function buildHominin(p: HomininParams): StageModel {
   const total = (2.05 + R * 1.3) * s;
   return {
     group: g,
+    metersPerUnit: 1,
     lift,
     focus: V3(0, total * 0.5 - lift * 0.9, 0),
     distance: 6.2 + total * 0.6,

@@ -2,6 +2,8 @@ import "./styles.css";
 import { stages, brainComparison, calendarDate, type Chapter, type Hotspot } from "./data/stages";
 import { EvolutionApp } from "./three/app";
 import { renderTree } from "./tree";
+import { HOMOLOGY } from "./three/materials";
+import type { StageModel } from "./three/util";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -23,7 +25,41 @@ const app = new EvolutionApp({
   canvas,
   labelRoot,
   onHotspot: (h: Hotspot, i: number) => showHotspot(h, i),
+  onLoading: (loading) => {
+    $("scene-status").hidden = !loading;
+    $("scene-status").textContent = "正在构建精细模型…";
+    $("behavior-actions").querySelectorAll("button").forEach((b) => (b.disabled = loading));
+  },
+  onModel: renderModelTools,
 });
+if (import.meta.env.DEV) {
+  // 调试辅助：在后台标签页里手动推进帧、摆相机
+  const w = window as unknown as Record<string, unknown>;
+  const A = app as unknown as { clock: { oldTime: number }; frame: () => void; camAnim: unknown; controls: { autoRotate: boolean; minDistance: number; target: { set: (...a: number[]) => void } }; camera: { position: { set: (...a: number[]) => void } } };
+  w.__app = app;
+  w.__step = (n = 30) => {
+    for (let i = 0; i < n; i++) {
+      A.clock.oldTime -= 33;
+      A.frame();
+    }
+  };
+  w.__look = (t: number[], p: number[], n = 3) => {
+    A.controls.autoRotate = false;
+    A.camAnim = null;
+    A.controls.minDistance = 0.02;
+    A.controls.target.set(t[0], t[1], t[2]);
+    A.camera.position.set(p[0], p[1], p[2]);
+    (w.__step as (n: number) => void)(n);
+  };
+  w.__neutral = () => {
+    const env = (app as unknown as { env: { group: { visible: boolean } } }).env;
+    env.group.visible = false;
+    (app.scene.background as { set: (c: string) => void }).set("#9a9a9a");
+    app.fog.far = 1e4;
+    (document.querySelector(".panel") as HTMLElement).style.display = "none";
+    ($("labels") as HTMLElement).style.display = "none";
+  };
+}
 
 // ---------- 章节导航 ----------
 const chapters: Chapter[] = ["微观生命", "海洋时代", "登上陆地", "哺乳与灵长", "人族"];
@@ -80,6 +116,7 @@ function renderPanel(i: number) {
   $("stage-era").textContent = s.era;
   $("stage-size").textContent = s.size;
   $("stage-innovation").textContent = s.innovation;
+  $("stage-change").textContent = i === 0 ? "从这里开始观察生命如何维持自身、复制遗传信息。各站展示代表性的特征组合，不代表直接祖先关系。" : `上一站：${stages[i - 1].organism}。这一站关注：${s.innovation}`;
   $("stage-summary").textContent = s.summary;
   $("stage-metrics").innerHTML = s.metrics.map((m) => `<div><span>${m.value}</span><small>${m.label}</small></div>`).join("");
   $("stage-calendar").innerHTML = `如果把地球 46 亿年的历史压缩成一年，这一站发生在 <b>${calendarDate(s.yearsAgo)}</b>。`;
@@ -115,33 +152,77 @@ function renderPanel(i: number) {
 }
 
 // ---------- 切换阶段 ----------
-let switching = false;
-function goTo(i: number, opts: { instant?: boolean } = {}) {
+let navigationToken = 0;
+let displayed = current;
+async function goTo(i: number, opts: { instant?: boolean; force?: boolean } = {}) {
   i = Math.max(0, Math.min(stages.length - 1, i));
-  if (i === current && !opts.instant) return;
-  if (switching) return;
+  if (i === current && !opts.instant && !opts.force) return;
+  const token = ++navigationToken;
+  const previous = displayed;
   const envChanges = stages[i].env !== stages[current].env;
   hideHotspot();
-  if (envChanges && !opts.instant) {
-    switching = true;
-    veil.classList.add("on");
-    window.setTimeout(() => {
-      current = i;
-      app.setStage(stages[i], { animateCamera: false });
-      renderPanel(i);
-      window.setTimeout(() => {
-        veil.classList.remove("on");
-        switching = false;
-      }, 120);
-    }, 340);
-  } else {
-    current = i;
-    app.setStage(stages[i], { animateCamera: !opts.instant });
-    renderPanel(i);
-  }
+  $("behavior-actions").replaceChildren();
+  $("xray-legend").hidden = true;
+  $<HTMLButtonElement>("btn-wire").disabled = true;
+  $("scene-status").onclick = null;
+  current = i;
+  renderPanel(i);
   location.hash = stages[i].id;
-  if (playing) schedulePlay();
+  if (playTimer) window.clearTimeout(playTimer);
+  if (envChanges && !opts.instant) veil.classList.add("on");
+  try {
+    const loaded = await app.setStage(stages[i], { animateCamera: !envChanges && !opts.instant });
+    if (token !== navigationToken || !loaded) return;
+    displayed = i;
+    if (playing) schedulePlay();
+  } catch (error) {
+    if (token !== navigationToken) return;
+    console.error("模型加载失败", error);
+    setPlaying(false);
+    current = previous;
+    renderPanel(previous);
+    location.hash = stages[previous].id;
+    if (app.currentModel) renderModelTools(app.currentModel);
+    const status = $("scene-status");
+    status.hidden = false;
+    status.textContent = "模型加载失败，点击重试";
+    status.onclick = () => { status.onclick = null; void goTo(i, { force: true }); };
+  } finally {
+    if (token === navigationToken) veil.classList.remove("on");
+  }
 }
+
+function renderModelTools(model: StageModel) {
+  const root = $("behavior-actions");
+  root.replaceChildren();
+  for (const action of model.actions ?? []) {
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = action.label;
+    button.dataset.action = action.id;
+    button.addEventListener("click", () => app.play(action.id));
+    root.appendChild(button);
+  }
+  const legend = $("xray-legend");
+  legend.innerHTML = HOMOLOGY.filter((h) => model.xrayLegend?.includes(h.id)).map((h) => `<span><i style="background:${h.color}"></i>${h.name}</span>`).join("");
+  legend.hidden = !app.xray || !model.xrayLegend?.length;
+  const wire = $<HTMLButtonElement>("btn-wire");
+  wire.disabled = !model.setXray;
+  wire.title = model.setXray ? "观察内部结构与同源骨骼" : "本站暂无内部结构视图";
+}
+
+window.setInterval(() => {
+  const mpp = app.metersPerPixel();
+  if (mpp > 0) {
+    const target = mpp * 90;
+    const power = 10 ** Math.floor(Math.log10(target));
+    const length = [1, 2, 5, 10].find((v) => v * power >= target)! * power;
+    $("scale-line").style.width = `${length / mpp}px`;
+    $("scale-text").textContent = length < 0.001 ? `${+(length * 1e6).toPrecision(2)} μm` : length < 1 ? `${+(length * 100).toPrecision(2)} cm` : `${+length.toPrecision(2)} m`;
+  }
+  const active = app.currentModel?.activeAction?.();
+  $("behavior-actions").querySelectorAll<HTMLButtonElement>("button").forEach((b) => { b.classList.toggle("active", b.dataset.action === active); b.setAttribute("aria-pressed", String(b.dataset.action === active)); });
+}, 200);
 
 function schedulePlay() {
   if (playTimer) window.clearTimeout(playTimer);
@@ -198,10 +279,11 @@ $("btn-hotspots").addEventListener("click", (e) => {
 $("btn-wire").addEventListener("click", (e) => {
   const b = e.currentTarget as HTMLElement;
   b.classList.toggle("active");
-  app.setWireframe(b.classList.contains("active"));
+  app.setXray(b.classList.contains("active"));
+  if (app.currentModel) renderModelTools(app.currentModel);
 });
 $("btn-reset").addEventListener("click", () => app.resetCamera());
-$("btn-collapse").addEventListener("click", () => panel.classList.toggle("collapsed"));
+$("btn-collapse").addEventListener("click", () => { panel.classList.toggle("collapsed"); app.resize(); });
 $("btn-tree").addEventListener("click", () => {
   renderTree($("tree"), current, (i) => {
     treeModal.hidden = true;
@@ -250,5 +332,8 @@ labelRoot.addEventListener("pointerdown", () => $("hint").classList.add("fade"),
 const startId = location.hash.replace("#", "");
 const startIndex = Math.max(0, stages.findIndex((s) => s.id === startId));
 current = startIndex;
-app.setStage(stages[startIndex], { animateCamera: false });
-renderPanel(startIndex);
+void goTo(startIndex, { instant: true });
+window.addEventListener("hashchange", () => {
+  const i = stages.findIndex((s) => s.id === location.hash.slice(1));
+  if (i >= 0 && i !== current) void goTo(i);
+});
