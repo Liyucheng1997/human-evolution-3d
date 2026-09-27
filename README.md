@@ -65,4 +65,4 @@ npm run build
 
 ## GitHub Pages
 
-推送到 `main` 后，GitHub Actions 自动执行 `npm ci` 和 `npm run build:pages`，将静态站点部署到 GitHub Pages。部署时自动设置仓库路径和分享图片地址。
+推送到 `main` 后，GitHub Actions 自动执行 `npm install` 和 `npm run build:pages`，将静态站点部署到 GitHub Pages。部署时自动设置仓库路径和分享图片地址。依赖安装保留跨平台可选依赖的解析，以兼容 Windows 开发环境和 Linux 构建环境。
